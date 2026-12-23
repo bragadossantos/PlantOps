@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+coverage/
+playwright-report/
+test-results/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+.neon
+
+# IDEs / Sistema Operativo
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
