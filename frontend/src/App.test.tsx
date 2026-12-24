@@ -1,12 +1,19 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 
 describe("App", () => {
-  it("renderiza o título principal do PlantOps", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("redireciona utilizador não autenticado para o ecrã de login", async () => {
     render(<App />);
     expect(
-      screen.getByRole("heading", { name: "PlantOps" }),
+      await screen.findByRole("heading", { name: "PlantOps" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Entrar" }),
     ).toBeInTheDocument();
   });
 });
