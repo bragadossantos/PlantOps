@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     # Apps do domínio (em português)
     "apps.nucleo",
     "apps.utilizadores",
+    "apps.equipamentos",
 ]
 
 AUTH_USER_MODEL = "utilizadores.Utilizador"

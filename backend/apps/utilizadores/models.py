@@ -66,6 +66,14 @@ class Utilizador(AbstractBaseUser, PermissionsMixin):
         choices=PerfilUtilizador.choices,
         default=PerfilUtilizador.TECNICO,
     )
+    area = models.ForeignKey(
+        "equipamentos.Area",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="utilizadores",
+        verbose_name="Área",
+    )
     is_active = models.BooleanField("Ativo", default=True)
     is_staff = models.BooleanField("Acesso ao admin", default=False)
     criado_em = models.DateTimeField("Criado em", auto_now_add=True)
