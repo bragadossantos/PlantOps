@@ -57,24 +57,31 @@ class EquipamentoViewSet(LeituraTodosEscritaAdminMixin, viewsets.ModelViewSet):
     def historico(self, request, pk=None):
         """Devolve o resumo do equipamento e o histórico de ordens/paragens."""
         equipamento = self.get_object()
-        ordens_qs = equipamento.ordens.select_related("atribuida_a").order_by("-criada_em")
-        ordens = [
-            {
-                "id": str(ordem.id),
-                "tipo": ordem.tipo,
-                "tipo_rotulo": ordem.get_tipo_display(),
-                "prioridade": ordem.prioridade,
-                "estado": ordem.estado,
-                "estado_rotulo": ordem.get_estado_display(),
-                "descricao": ordem.descricao,
-                "atribuida_a_nome": ordem.atribuida_a.nome if ordem.atribuida_a else None,
-                "criada_em": ordem.criada_em.isoformat(),
-            }
-            for ordem in ordens_qs
-        ]
+        ordens_qs = equipamento.ordens.select_related("atribuida_a", "execucao").order_by(
+            "-criada_em"
+        )
+        total_paragem = 0
+        ordens = []
+        for ordem in ordens_qs:
+            execucao = getattr(ordem, "execucao", None)
+            if execucao and execucao.houve_paragem:
+                total_paragem += execucao.minutos_paragem
+            ordens.append(
+                {
+                    "id": str(ordem.id),
+                    "tipo": ordem.tipo,
+                    "tipo_rotulo": ordem.get_tipo_display(),
+                    "prioridade": ordem.prioridade,
+                    "estado": ordem.estado,
+                    "estado_rotulo": ordem.get_estado_display(),
+                    "descricao": ordem.descricao,
+                    "atribuida_a_nome": ordem.atribuida_a.nome if ordem.atribuida_a else None,
+                    "criada_em": ordem.criada_em.isoformat(),
+                }
+            )
         dados = {
             "equipamento": EquipamentoSerializer(equipamento).data,
             "ordens": ordens,
-            "total_paragem_minutos": 0,
+            "total_paragem_minutos": total_paragem,
         }
         return Response(dados)
