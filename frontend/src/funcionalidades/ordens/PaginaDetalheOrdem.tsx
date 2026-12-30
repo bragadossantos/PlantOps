@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LayoutApp } from "../../componentes/LayoutApp";
 import {
@@ -6,6 +6,7 @@ import {
   atribuirOrdem,
   cancelarOrdem,
   concluirOrdem,
+  enviarAnexoOrdem,
   iniciarOrdem,
   listarTecnicosAtivos,
   obterOrdem,
@@ -13,6 +14,11 @@ import {
 import type { Utilizador } from "../../tipos/autenticacao";
 import type { OrdemServico } from "../../tipos/ordens";
 import { useAutenticacao } from "../autenticacao/ContextoAutenticacao";
+
+interface EstadoRespostaChecklist {
+  conforme: boolean | null;
+  valor: string;
+}
 
 export function PaginaDetalheOrdem() {
   const { id } = useParams();
@@ -24,6 +30,17 @@ export function PaginaDetalheOrdem() {
   const [tecnicos, setTecnicos] = useState<Utilizador[]>([]);
   const [tecnicoSelecionado, setTecnicoSelecionado] = useState("");
   const [observacao, setObservacao] = useState("");
+
+  // Campos de execução ao concluir
+  const [houveParagem, setHouveParagem] = useState(false);
+  const [minutosParagem, setMinutosParagem] = useState("0");
+  const [causaAvaria, setCausaAvaria] = useState("");
+  const [notas, setNotas] = useState("");
+  const [respostas, setRespostas] = useState<
+    Record<number, EstadoRespostaChecklist>
+  >({});
+  const [aEnviarFoto, setAEnviarFoto] = useState(false);
+
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -68,6 +85,38 @@ export function PaginaDetalheOrdem() {
       setObservacao("");
     } catch {
       setErro("Não foi possível executar esta transição de estado.");
+    }
+  }
+
+  function atualizarResposta(
+    passoId: number,
+    parcial: Partial<EstadoRespostaChecklist>,
+  ) {
+    setRespostas((atual) => ({
+      ...atual,
+      [passoId]: {
+        conforme: atual[passoId]?.conforme ?? null,
+        valor: atual[passoId]?.valor ?? "",
+        ...parcial,
+      },
+    }));
+  }
+
+  async function lidarComUploadFoto(evento: ChangeEvent<HTMLInputElement>) {
+    const ficheiro = evento.target.files?.[0];
+    if (!ficheiro || !ordem) return;
+    setAEnviarFoto(true);
+    setErro(null);
+    try {
+      const anexo = await enviarAnexoOrdem(ordem.id, ficheiro, "foto");
+      setOrdem((atual) =>
+        atual ? { ...atual, anexos: [anexo, ...(atual.anexos ?? [])] } : atual,
+      );
+      evento.target.value = "";
+    } catch {
+      setErro("Não foi possível enviar a fotografia.");
+    } finally {
+      setAEnviarFoto(false);
     }
   }
 
@@ -133,8 +182,7 @@ export function PaginaDetalheOrdem() {
                 </strong>
               </p>
               <p>
-                UUID:{" "}
-                <code className="text-slate-300">{ordem.id}</code>
+                UUID: <code className="text-slate-300">{ordem.id}</code>
               </p>
             </div>
           </section>
@@ -147,6 +195,247 @@ export function PaginaDetalheOrdem() {
               {erro}
             </div>
           )}
+
+          {eTecnicoAtribuido && ordem.estado === "em_execucao" && (
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-5">
+              <h2 className="text-base font-semibold text-white">
+                Execução e Checklist
+              </h2>
+
+              {ordem.procedimento_sugerido && (
+                <div className="space-y-3">
+                  <p className="text-xs font-medium uppercase tracking-wider text-emerald-300">
+                    {ordem.procedimento_sugerido.titulo} (v
+                    {ordem.procedimento_sugerido.versao})
+                  </p>
+                  {ordem.procedimento_sugerido.passos.map((passo) => {
+                    const estado = respostas[passo.id] ?? {
+                      conforme: null,
+                      valor: "",
+                    };
+                    return (
+                      <div
+                        key={passo.id}
+                        className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm"
+                      >
+                        <p className="font-medium text-slate-200">
+                          {passo.ordem}. {passo.descricao}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                          {passo.tipo_resposta !== "foto" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  atualizarResposta(passo.id, {
+                                    conforme: true,
+                                  })
+                                }
+                                className={`rounded-lg border px-3 py-1 text-xs ${
+                                  estado.conforme === true
+                                    ? "border-emerald-500 bg-emerald-500/20 text-emerald-200"
+                                    : "border-slate-700 text-slate-400"
+                                }`}
+                              >
+                                Conforme
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  atualizarResposta(passo.id, {
+                                    conforme: false,
+                                  })
+                                }
+                                className={`rounded-lg border px-3 py-1 text-xs ${
+                                  estado.conforme === false
+                                    ? "border-rose-500 bg-rose-500/20 text-rose-200"
+                                    : "border-slate-700 text-slate-400"
+                                }`}
+                              >
+                                Não conforme
+                              </button>
+                            </>
+                          )}
+                          {passo.tipo_resposta === "valor" && (
+                            <input
+                              type="text"
+                              value={estado.valor}
+                              onChange={(e) =>
+                                atualizarResposta(passo.id, {
+                                  valor: e.target.value,
+                                })
+                              }
+                              placeholder="Valor medido..."
+                              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-white"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="grid gap-4 border-t border-slate-800 pt-4 sm:grid-cols-2">
+                <label className="flex items-center gap-2 text-sm text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={houveParagem}
+                    onChange={(e) => setHouveParagem(e.target.checked)}
+                    className="h-4 w-4 accent-emerald-500"
+                  />
+                  Houve paragem do equipamento
+                </label>
+
+                {houveParagem && (
+                  <div>
+                    <label
+                      htmlFor="minutos-paragem"
+                      className="block text-xs text-slate-400"
+                    >
+                      Minutos de paragem
+                    </label>
+                    <input
+                      id="minutos-paragem"
+                      type="number"
+                      min={0}
+                      value={minutosParagem}
+                      onChange={(e) => setMinutosParagem(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                )}
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="causa-avaria"
+                    className="block text-xs text-slate-400"
+                  >
+                    Causa da avaria
+                  </label>
+                  <input
+                    id="causa-avaria"
+                    type="text"
+                    value={causaAvaria}
+                    onChange={(e) => setCausaAvaria(e.target.value)}
+                    placeholder="Ex.: fuga de refrigerante, rolamento gasto..."
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="notas-execucao"
+                    className="block text-xs text-slate-400"
+                  >
+                    Notas técnicas
+                  </label>
+                  <textarea
+                    id="notas-execucao"
+                    rows={2}
+                    value={notas}
+                    onChange={(e) => setNotas(e.target.value)}
+                    placeholder="Ações executadas, peças verificadas..."
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {ordem.execucao && ordem.estado !== "em_execucao" && (
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+              <h2 className="text-base font-semibold text-white">
+                Resumo da execução
+              </h2>
+              <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs text-slate-400">Paragem</dt>
+                  <dd className="text-white">
+                    {ordem.execucao.houve_paragem
+                      ? `Sim (${ordem.execucao.minutos_paragem} min)`
+                      : "Não"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-400">Causa da avaria</dt>
+                  <dd className="text-white">
+                    {ordem.execucao.causa_avaria || "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-400">Técnico</dt>
+                  <dd className="text-white">{ordem.execucao.tecnico_nome}</dd>
+                </div>
+              </dl>
+              {ordem.execucao.notas && (
+                <p className="mt-3 text-sm text-slate-300">
+                  {ordem.execucao.notas}
+                </p>
+              )}
+              {ordem.execucao.respostas.length > 0 && (
+                <ul className="mt-4 space-y-2 border-t border-slate-800 pt-4 text-xs">
+                  {ordem.execucao.respostas.map((resp) => (
+                    <li
+                      key={resp.id}
+                      className="flex flex-wrap justify-between gap-2 text-slate-300"
+                    >
+                      <span>
+                        {resp.passo_ordem}. {resp.passo_descricao}
+                      </span>
+                      <span className="font-medium text-white">
+                        {resp.conforme === true
+                          ? "Conforme"
+                          : resp.conforme === false
+                            ? "Não conforme"
+                            : "—"}
+                        {resp.valor ? ` · ${resp.valor}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-white">
+                Fotos e anexos ({ordem.anexos?.length ?? 0})
+              </h2>
+              {eTecnicoAtribuido && (
+                <label className="cursor-pointer rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800">
+                  {aEnviarFoto ? "A enviar..." : "+ Enviar foto"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={aEnviarFoto}
+                    onChange={(e) => void lidarComUploadFoto(e)}
+                  />
+                </label>
+              )}
+            </div>
+            {(ordem.anexos?.length ?? 0) === 0 ? (
+              <p className="mt-2 text-sm text-slate-400">
+                Sem fotografias anexadas.
+              </p>
+            ) : (
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {ordem.anexos?.map((anexo) => (
+                  <a
+                    key={anexo.id}
+                    href={anexo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-emerald-300 hover:underline"
+                  >
+                    Foto #{anexo.id} · {anexo.enviado_por_nome}
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
             <h2 className="text-base font-semibold text-white">Ações</h2>
@@ -208,7 +497,24 @@ export function PaginaDetalheOrdem() {
                 <button
                   type="button"
                   onClick={() =>
-                    void executarAcao(() => concluirOrdem(ordem.id, observacao))
+                    void executarAcao(() =>
+                      concluirOrdem(ordem.id, {
+                        observacao,
+                        houve_paragem: houveParagem,
+                        minutos_paragem: houveParagem
+                          ? Number(minutosParagem) || 0
+                          : 0,
+                        causa_avaria: causaAvaria,
+                        notas,
+                        respostas: Object.entries(respostas).map(
+                          ([passoId, item]) => ({
+                            passo: Number(passoId),
+                            conforme: item.conforme,
+                            valor: item.valor,
+                          }),
+                        ),
+                      }),
+                    )
                   }
                   className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400"
                 >
