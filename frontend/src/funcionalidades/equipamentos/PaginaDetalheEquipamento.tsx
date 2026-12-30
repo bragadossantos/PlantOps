@@ -117,10 +117,36 @@ export function PaginaDetalheEquipamento() {
             {dados.ordens.length === 0 ? (
               <p className="mt-3 text-sm text-slate-400">
                 Ainda não existem ordens de serviço registadas para este
-                equipamento. Este histórico será preenchido no módulo de Ordens
-                de Serviço (Semana 4).
+                equipamento.
               </p>
-            ) : null}
+            ) : (
+              <ul className="mt-4 space-y-2">
+                {dados.ordens.map((ordem) => {
+                  const idOrdem = String(ordem.id);
+                  return (
+                    <li
+                      key={idOrdem}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm"
+                    >
+                      <div>
+                        <Link
+                          to={`/ordens/${idOrdem}`}
+                          className="font-mono text-xs font-semibold text-emerald-300 hover:underline"
+                        >
+                          OS-{idOrdem.slice(0, 8)}
+                        </Link>
+                        <p className="text-xs text-slate-300">
+                          {String(ordem.descricao)}
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-slate-700 px-2.5 py-0.5 text-xs text-slate-200">
+                        {String(ordem.estado_rotulo ?? ordem.estado)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         </div>
       )}

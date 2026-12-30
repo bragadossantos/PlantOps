@@ -5,6 +5,8 @@ import { PaginaLogin } from "./funcionalidades/autenticacao/PaginaLogin";
 import { RotaProtegida } from "./funcionalidades/autenticacao/RotaProtegida";
 import { PaginaDetalheEquipamento } from "./funcionalidades/equipamentos/PaginaDetalheEquipamento";
 import { PaginaEquipamentos } from "./funcionalidades/equipamentos/PaginaEquipamentos";
+import { PaginaDetalheOrdem } from "./funcionalidades/ordens/PaginaDetalheOrdem";
+import { PaginaOrdens } from "./funcionalidades/ordens/PaginaOrdens";
 
 export function App() {
   return (
@@ -33,6 +35,22 @@ export function App() {
             element={
               <RotaProtegida>
                 <PaginaDetalheEquipamento />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/ordens"
+            element={
+              <RotaProtegida>
+                <PaginaOrdens />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/ordens/:id"
+            element={
+              <RotaProtegida>
+                <PaginaDetalheOrdem />
               </RotaProtegida>
             }
           />
