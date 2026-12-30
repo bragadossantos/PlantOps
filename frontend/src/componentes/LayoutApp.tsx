@@ -39,6 +39,9 @@ export function LayoutApp({ children }: { children: ReactNode }) {
               <NavLink to="/ordens" className={classeLink}>
                 Ordens
               </NavLink>
+              <NavLink to="/preventiva" className={classeLink}>
+                Preventiva
+              </NavLink>
             </nav>
           </div>
 
