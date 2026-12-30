@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "apps.nucleo",
     "apps.utilizadores",
     "apps.equipamentos",
+    "apps.procedimentos",
+    "apps.preventiva",
     "apps.ordens",
 ]
 
@@ -119,6 +121,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",

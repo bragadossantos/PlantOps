@@ -10,6 +10,57 @@ export type EstadoOrdem =
   | "aprovada"
   | "cancelada";
 
+export type TipoRespostaPasso = "ok" | "valor" | "foto";
+
+export interface PassoProcedimento {
+  id: number;
+  ordem: number;
+  descricao: string;
+  tipo_resposta: TipoRespostaPasso;
+  tipo_resposta_rotulo: string;
+}
+
+export interface Procedimento {
+  id: number;
+  tipo_equipamento: string;
+  tipo_equipamento_rotulo: string;
+  titulo: string;
+  versao: number;
+  ativo: boolean;
+  passos: PassoProcedimento[];
+}
+
+export interface RespostaPasso {
+  id: number;
+  passo: number;
+  passo_ordem: number;
+  passo_descricao: string;
+  valor: string;
+  conforme: boolean | null;
+}
+
+export interface Execucao {
+  id: number;
+  tecnico: number;
+  tecnico_nome: string;
+  inicio: string;
+  fim: string | null;
+  houve_paragem: boolean;
+  minutos_paragem: number;
+  causa_avaria: string;
+  notas: string;
+  respostas: RespostaPasso[];
+}
+
+export interface Anexo {
+  id: number;
+  tipo: string;
+  url: string;
+  enviado_por: number;
+  enviado_por_nome: string;
+  enviado_em: string;
+}
+
 export interface OrdemEstadoHistorico {
   id: number;
   estado_anterior: string;
@@ -43,6 +94,9 @@ export interface OrdemServico {
   concluida_em: string | null;
   aprovada_em: string | null;
   historico_estados: OrdemEstadoHistorico[];
+  execucao?: Execucao | null;
+  anexos?: Anexo[];
+  procedimento_sugerido?: Procedimento | null;
 }
 
 export interface FiltrosOrdens {
@@ -58,4 +112,19 @@ export interface DadosNovaOrdem {
   prioridade: PrioridadeOrdem;
   descricao: string;
   prazo?: string | null;
+}
+
+export interface RespostaPassoEntrada {
+  passo: number;
+  valor: string;
+  conforme: boolean | null;
+}
+
+export interface DadosConclusaoOrdem {
+  observacao?: string;
+  houve_paragem?: boolean;
+  minutos_paragem?: number;
+  causa_avaria?: string;
+  notas?: string;
+  respostas?: RespostaPassoEntrada[];
 }

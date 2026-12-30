@@ -1,5 +1,7 @@
 import type { Utilizador } from "../tipos/autenticacao";
 import type {
+  Anexo,
+  DadosConclusaoOrdem,
   DadosNovaOrdem,
   FiltrosOrdens,
   OrdemServico,
@@ -59,11 +61,11 @@ export function iniciarOrdem(
 
 export function concluirOrdem(
   id: string,
-  observacao = "",
+  dados: DadosConclusaoOrdem,
 ): Promise<OrdemServico> {
   return pedidoAutenticado<OrdemServico>(`/ordens/${id}/concluir/`, {
     method: "POST",
-    body: JSON.stringify({ observacao }),
+    body: JSON.stringify(dados),
   });
 }
 
@@ -84,5 +86,19 @@ export function cancelarOrdem(
   return pedidoAutenticado<OrdemServico>(`/ordens/${id}/cancelar/`, {
     method: "POST",
     body: JSON.stringify({ observacao }),
+  });
+}
+
+export function enviarAnexoOrdem(
+  id: string,
+  ficheiro: File,
+  tipo = "foto",
+): Promise<Anexo> {
+  const formData = new FormData();
+  formData.append("ficheiro", ficheiro);
+  formData.append("tipo", tipo);
+  return pedidoAutenticado<Anexo>(`/ordens/${id}/anexos/`, {
+    method: "POST",
+    body: formData,
   });
 }

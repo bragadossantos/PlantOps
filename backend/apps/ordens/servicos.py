@@ -4,7 +4,14 @@ from rest_framework.exceptions import ValidationError
 
 from apps.utilizadores.models import PerfilUtilizador, Utilizador
 
-from .models import TRANSICOES_VALIDAS, EstadoOrdem, OrdemEstadoHistorico, OrdemServico
+from .models import (
+    TRANSICOES_VALIDAS,
+    EstadoOrdem,
+    Execucao,
+    OrdemEstadoHistorico,
+    OrdemServico,
+    RespostaPasso,
+)
 
 
 def _validar_transicao(ordem: OrdemServico, destino: str) -> None:
@@ -70,8 +77,13 @@ def iniciar_ordem(
 ) -> OrdemServico:
     _validar_transicao(ordem, EstadoOrdem.EM_EXECUCAO)
     anterior = ordem.estado
+    agora = timezone.now()
     ordem.estado = EstadoOrdem.EM_EXECUCAO
     ordem.save(update_fields=["estado", "atualizada_em"])
+    Execucao.objects.get_or_create(
+        ordem=ordem,
+        defaults={"tecnico": autor, "inicio": agora},
+    )
     _registar_historico(ordem, anterior, ordem.estado, autor, observacao)
     return ordem
 
@@ -81,12 +93,43 @@ def concluir_ordem(
     ordem: OrdemServico,
     autor: Utilizador,
     observacao: str = "",
+    houve_paragem: bool = False,
+    minutos_paragem: int = 0,
+    causa_avaria: str = "",
+    notas: str = "",
+    respostas: list[dict] | None = None,
 ) -> OrdemServico:
     _validar_transicao(ordem, EstadoOrdem.CONCLUIDA)
+    if houve_paragem and minutos_paragem < 0:
+        raise ValidationError({"minutos_paragem": "Os minutos de paragem não podem ser negativos."})
+
+    agora = timezone.now()
     anterior = ordem.estado
     ordem.estado = EstadoOrdem.CONCLUIDA
-    ordem.concluida_em = timezone.now()
+    ordem.concluida_em = agora
     ordem.save(update_fields=["estado", "concluida_em", "atualizada_em"])
+
+    execucao, _ = Execucao.objects.get_or_create(
+        ordem=ordem,
+        defaults={"tecnico": autor, "inicio": agora},
+    )
+    execucao.fim = agora
+    execucao.houve_paragem = houve_paragem
+    execucao.minutos_paragem = minutos_paragem if houve_paragem else 0
+    execucao.causa_avaria = causa_avaria.strip()
+    execucao.notas = notas.strip()
+    execucao.save()
+
+    for resposta in respostas or []:
+        RespostaPasso.objects.update_or_create(
+            execucao=execucao,
+            passo=resposta["passo"],
+            defaults={
+                "valor": resposta.get("valor", ""),
+                "conforme": resposta.get("conforme"),
+            },
+        )
+
     _registar_historico(ordem, anterior, ordem.estado, autor, observacao)
     return ordem
 
