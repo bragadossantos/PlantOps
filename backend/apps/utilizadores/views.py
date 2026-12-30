@@ -1,12 +1,13 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .models import Utilizador
-from .permissoes import EAdministrador
+from .models import PerfilUtilizador, Utilizador
+from .permissoes import EAdministrador, ESupervisorOuSuperior
 from .serializers import (
     CriarUtilizadorSerializer,
     ObterTokenSerializer,
@@ -44,3 +45,15 @@ class UtilizadorViewSet(viewsets.ModelViewSet):
         if self.action in {"create", "update", "partial_update"}:
             return CriarUtilizadorSerializer
         return UtilizadorSerializer
+
+    @extend_schema(responses={200: UtilizadorSerializer(many=True)})
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="tecnicos",
+        permission_classes=[IsAuthenticated, ESupervisorOuSuperior],
+    )
+    def tecnicos(self, request):
+        """Lista técnicos ativos para atribuição de ordens de serviço."""
+        qs = Utilizador.objects.filter(perfil=PerfilUtilizador.TECNICO, is_active=True)
+        return Response(UtilizadorSerializer(qs, many=True).data)
