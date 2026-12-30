@@ -3,6 +3,8 @@ import { ProvedorAutenticacao } from "./funcionalidades/autenticacao/ContextoAut
 import { PaginaInicio } from "./funcionalidades/autenticacao/PaginaInicio";
 import { PaginaLogin } from "./funcionalidades/autenticacao/PaginaLogin";
 import { RotaProtegida } from "./funcionalidades/autenticacao/RotaProtegida";
+import { PaginaDetalheEquipamento } from "./funcionalidades/equipamentos/PaginaDetalheEquipamento";
+import { PaginaEquipamentos } from "./funcionalidades/equipamentos/PaginaEquipamentos";
 
 export function App() {
   return (
@@ -15,6 +17,22 @@ export function App() {
             element={
               <RotaProtegida>
                 <PaginaInicio />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/equipamentos"
+            element={
+              <RotaProtegida>
+                <PaginaEquipamentos />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/equipamentos/:id"
+            element={
+              <RotaProtegida>
+                <PaginaDetalheEquipamento />
               </RotaProtegida>
             }
           />

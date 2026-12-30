@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { LayoutApp } from "../../componentes/LayoutApp";
 import { useAutenticacao } from "./ContextoAutenticacao";
 
@@ -8,7 +9,7 @@ export function PaginaInicio() {
     <LayoutApp>
       <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-8 shadow-xl">
         <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-          Sessão iniciada · Semana 2
+          Sessão iniciada · Semana 3
         </span>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-white">
           Olá, {utilizador?.nome ?? "Equipa"}
@@ -19,6 +20,15 @@ export function PaginaInicio() {
         </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <Link
+            to="/equipamentos"
+            className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 transition hover:bg-emerald-500/20"
+          >
+            <p className="text-xs text-emerald-300">Catálogo</p>
+            <p className="mt-1 text-sm font-semibold text-white">
+              Locais e Equipamentos →
+            </p>
+          </Link>
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
             <p className="text-xs text-slate-400">Autenticação</p>
             <p className="mt-1 text-sm font-semibold text-white">
@@ -28,12 +38,8 @@ export function PaginaInicio() {
           <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
             <p className="text-xs text-slate-400">Próximo módulo</p>
             <p className="mt-1 text-sm font-semibold text-white">
-              Locais e Equipamentos
+              Ordens de Serviço
             </p>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-            <p className="text-xs text-slate-400">Estado da Conta</p>
-            <p className="mt-1 text-sm font-semibold text-emerald-300">Ativa</p>
           </div>
         </div>
       </section>

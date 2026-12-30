@@ -8,6 +8,7 @@ class UtilizadorSerializer(serializers.ModelSerializer):
     """Serializer público para leitura de dados do utilizador."""
 
     perfil_rotulo = serializers.CharField(source="get_perfil_display", read_only=True)
+    area_nome = serializers.CharField(source="area.nome", read_only=True, default=None)
 
     class Meta:
         model = Utilizador
@@ -17,10 +18,12 @@ class UtilizadorSerializer(serializers.ModelSerializer):
             "nome",
             "perfil",
             "perfil_rotulo",
+            "area",
+            "area_nome",
             "is_active",
             "criado_em",
         ]
-        read_only_fields = ["id", "perfil_rotulo", "criado_em"]
+        read_only_fields = ["id", "perfil_rotulo", "area_nome", "criado_em"]
 
 
 class CriarUtilizadorSerializer(serializers.ModelSerializer):
@@ -35,6 +38,7 @@ class CriarUtilizadorSerializer(serializers.ModelSerializer):
             "email",
             "nome",
             "perfil",
+            "area",
             "is_active",
             "password",
         ]
