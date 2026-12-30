@@ -45,6 +45,14 @@ class OrdemServico(models.Model):
         related_name="ordens",
         verbose_name="Equipamento",
     )
+    plano = models.ForeignKey(
+        "preventiva.PlanoPreventivo",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ordens_geradas",
+        verbose_name="Plano preventivo",
+    )
     tipo = models.CharField(
         "Tipo",
         max_length=20,

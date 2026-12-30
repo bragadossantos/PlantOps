@@ -7,6 +7,7 @@ import { PaginaDetalheEquipamento } from "./funcionalidades/equipamentos/PaginaD
 import { PaginaEquipamentos } from "./funcionalidades/equipamentos/PaginaEquipamentos";
 import { PaginaDetalheOrdem } from "./funcionalidades/ordens/PaginaDetalheOrdem";
 import { PaginaOrdens } from "./funcionalidades/ordens/PaginaOrdens";
+import { PaginaPreventivas } from "./funcionalidades/preventiva/PaginaPreventivas";
 
 export function App() {
   return (
@@ -51,6 +52,14 @@ export function App() {
             element={
               <RotaProtegida>
                 <PaginaDetalheOrdem />
+              </RotaProtegida>
+            }
+          />
+          <Route
+            path="/preventiva"
+            element={
+              <RotaProtegida>
+                <PaginaPreventivas />
               </RotaProtegida>
             }
           />

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.utilizadores",
     "apps.equipamentos",
     "apps.procedimentos",
+    "apps.preventiva",
     "apps.ordens",
 ]
 
